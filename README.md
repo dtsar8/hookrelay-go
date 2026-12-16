@@ -1,5 +1,8 @@
 # hookrelay — Go implementation
 
+[![CI](https://github.com/dtsar8/hookrelay-go/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-go/actions/workflows/ci.yml)
+
+
 Self-hosted webhook delivery service: one Go binary + Postgres. Retries with
 exponential backoff, DLQ with replay, HMAC-SHA256 signatures, SSE status
 stream, Prometheus metrics. Same contract and schema as the
