@@ -111,7 +111,7 @@ func getJSON(t *testing.T, url string) (int, map[string]any) {
 func TestFullDeliveryFlow(t *testing.T) {
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
-		t.Skip("DATABASE_URL not set (see scripts/test.sh equivalent: go test with a Postgres DATABASE_URL)")
+		t.Skip("DATABASE_URL not set (integration needs a real Postgres, e.g. a created hookrelay_go_test database)")
 	}
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {

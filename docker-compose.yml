@@ -24,7 +24,6 @@ services:
       BIND_ADDR: 0.0.0.0:8080
       API_KEY: ${API_KEY:-}
       ALLOW_PRIVATE_ENDPOINTS: ${ALLOW_PRIVATE_ENDPOINTS:-false}
-      RUST_LOG: ${RUST_LOG:-info}
     ports:
       - "${APP_PORT:-8081}:8080"
     depends_on:
