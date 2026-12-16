@@ -1,5 +1,5 @@
 // hookrelay (Go implementation): config, migrations, HTTP server.
-// Delivery workers are wired in the next stage (worker.go).
+// Delivery workers run in goroutines (worker.go), one claim each per loop.
 package main
 
 import (
@@ -157,8 +157,11 @@ func main() {
 	}
 	log.Println("database migrated")
 
-	app := &App{store: &Store{db: db}, cfg: cfg, metrics: NewMetrics()}
+	app := &App{store: &Store{db: db}, cfg: cfg, metrics: NewMetrics(), httpClient: newHTTPClient(cfg), limiter: NewRateLimiter()}
+	for i := 0; i < cfg.Workers; i++ {
+		go app.runWorker(i)
+	}
 	srv := &http.Server{Addr: cfg.BindAddr, Handler: app.routes()}
-	log.Printf("hookrelay-go listening on %s (workers=%d, worker wiring next stage)", cfg.BindAddr, cfg.Workers)
+	log.Printf("hookrelay-go listening on %s (workers=%d)", cfg.BindAddr, cfg.Workers)
 	log.Fatal(srv.ListenAndServe())
 }

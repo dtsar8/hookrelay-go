@@ -14,9 +14,11 @@ import (
 )
 
 type App struct {
-	store   *Store
-	cfg     *Config
-	metrics *Metrics
+	store      *Store
+	cfg        *Config
+	metrics    *Metrics
+	httpClient *http.Client
+	limiter    *RateLimiter
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
