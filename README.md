@@ -55,3 +55,21 @@ DATABASE_URL=postgres://rusthook:rusthook@127.0.0.1:5435/hookrelay_go_test \
 | `metrics.go` | Implementation | hand-rolled Prometheus exposition |
 | `main.go` | Wiring | config, embedded migrations, server + workers |
 | `*_test.go` | Verification | unit + end-to-end flow (signature, idempotency, DLQ cycle) |
+
+## Kubernetes
+
+Manifests are in `k8s/` (namespace, ConfigMap, demo Secret, PostgreSQL with PVC,
+app Deployment with probes and resource limits, Service, HPA). The image is built
+locally and loaded into a kind cluster:
+
+    docker build -t hookrelay-go:local .
+    kind create cluster --name hookrelay
+    kind load docker-image hookrelay-go:local --name hookrelay
+    kubectl apply -f k8s/namespace.yaml -f k8s/configmap.yaml -f k8s/secret.example.yaml -f k8s/postgres.yaml -f k8s/deployment.yaml
+    kubectl -n hookrelay rollout status deployment/hookrelay
+    kubectl -n hookrelay port-forward svc/hookrelay 18080:80
+    curl localhost:18080/health
+
+`k8s/ingress.yaml` is optional and applies only when an ingress controller
+(such as traefik) is installed. The demo secret values must be changed before
+any real deployment.

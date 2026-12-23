@@ -1,0 +1,8 @@
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.example.yaml
+  - postgres.yaml
+  - deployment.yaml
+  - hpa.yaml
+# ingress.yaml is optional; add it when an ingress controller is present.

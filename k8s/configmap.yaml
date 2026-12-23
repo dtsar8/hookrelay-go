@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hookrelay-config
+  namespace: hookrelay
+data:
+  BIND_ADDR: "0.0.0.0:8080"
+  ALLOW_PRIVATE_ENDPOINTS: "false"

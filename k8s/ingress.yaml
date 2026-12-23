@@ -1,0 +1,19 @@
+# Optional: apply only when an ingress controller (e.g. traefik) is installed.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hookrelay
+  namespace: hookrelay
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hookrelay.example.internal
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hookrelay
+                port:
+                  number: 80

@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hookrelay
+  namespace: hookrelay
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: hookrelay}
+  template:
+    metadata:
+      labels: {app: hookrelay}
+    spec:
+      containers:
+        - name: hookrelay
+          image: hookrelay-go:local
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: {name: hookrelay-config}
+            - secretRef: {name: hookrelay-secret}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hookrelay
+  namespace: hookrelay
+spec:
+  type: ClusterIP
+  selector: {app: hookrelay}
+  ports:
+    - port: 80
+      targetPort: 8080
